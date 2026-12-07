@@ -1,43 +1,105 @@
 "use client";
 
-import { Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { Play, RotateCcw, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-/** Player da VSL: capa com botão grande de play; ao clicar, toca com som e mostra os controles. */
-export function VslPlayer({ src, poster, label, cta }: { src: string; poster: string; label: string; cta: string }) {
+/**
+ * Player de VSL estilo "smart player": começa sozinho sem som, com o aviso "Seu vídeo já começou / clique para ouvir";
+ * ao clicar recomeça do início com som. Sem controles, sem download, sem avançar; barra de progresso
+ * que anda rápido no começo e devagar no fim.
+ */
+export function VslPlayer({ src, poster, label }: { src: string; poster: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [prog, setProg] = useState(0);
 
-  const start = () => {
-    setStarted(true);
-    ref.current?.play().catch(() => {});
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    v.play().catch(() => setPaused(true));
+    let raf = 0;
+    const tick = () => {
+      if (v.duration) {
+        const p = Math.min(1, v.currentTime / v.duration);
+        setProg(1 - Math.pow(1 - p, 2.2));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const onClick = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (muted || ended) {
+      v.currentTime = 0;
+      v.muted = false;
+      setMuted(false);
+      setEnded(false);
+      v.play().catch(() => {});
+      return;
+    }
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-black shadow-[0_30px_80px_-30px_rgba(24,43,48,0.55)] ring-1 ring-black/10">
+    <div
+      className="relative cursor-pointer select-none overflow-hidden rounded-2xl bg-black shadow-[0_30px_80px_-30px_rgba(24,43,48,0.55)] ring-1 ring-black/10"
+      onClick={onClick}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <video
         ref={ref}
         src={src}
         poster={poster}
-        controls={started}
+        muted
+        autoPlay
         playsInline
-        preload="metadata"
-        className="block aspect-video w-full"
+        preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
+        controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
+        onPlay={() => setPaused(false)}
+        onPause={() => setPaused(true)}
+        onEnded={() => setEnded(true)}
+        className="pointer-events-none block aspect-video w-full"
         aria-label={label}
       />
-      {!started && (
-        <button
-          type="button"
-          onClick={start}
-          className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/25 text-white transition hover:bg-black/15"
-          aria-label={cta}
-        >
-          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#2F8F5B] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition group-hover:scale-105 sm:h-24 sm:w-24">
+
+      {muted && !ended && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+          <div className="flex flex-col items-center gap-2 rounded-2xl bg-[#2F8F5B] px-6 py-4 text-center text-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] sm:px-9 sm:py-6">
+            <p className="text-sm font-extrabold sm:text-xl">Seu vídeo já começou</p>
+            <Volume2 className="h-10 w-10 animate-pulse sm:h-14 sm:w-14" />
+            <p className="text-sm font-extrabold sm:text-xl">Clique para ouvir</p>
+          </div>
+        </div>
+      )}
+
+      {!muted && paused && !ended && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[#2F8F5B] text-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] sm:h-24 sm:w-24">
             <Play size={40} fill="currentColor" className="ml-1" />
           </span>
-          <span className="rounded-full bg-black/60 px-4 py-1.5 text-sm font-bold sm:text-base">{cta}</span>
-        </button>
+        </div>
       )}
+
+      {ended && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/55">
+          <span className="flex items-center gap-2 rounded-full bg-[#2F8F5B] px-5 py-3 font-extrabold text-white">
+            <RotateCcw size={20} /> Assistir de novo
+          </span>
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 h-1.5 bg-white/15 sm:h-2">
+        <div className="h-full bg-[#2F8F5B]" style={{ width: `${prog * 100}%` }} />
+      </div>
     </div>
   );
 }
