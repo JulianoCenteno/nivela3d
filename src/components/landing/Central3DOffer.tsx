@@ -27,6 +27,7 @@ import { Countdown } from "@/components/landing/Countdown";
 import { FloatingNivo } from "@/components/landing/FloatingNivo";
 import { NivoAvatar } from "@/components/NivoAvatar";
 import { FunnelTracker } from "@/components/landing/FunnelTracker";
+import { VslPlayer } from "@/components/landing/VslPlayer";
 
 /** Checkouts (Digital Hub) das ofertas exclusivas para quem comprou a Central 3D. */
 export const C3D_UPSELL = "https://appdigitalhub.com.br/c/4DFFFC24";
@@ -256,6 +257,18 @@ export function Central3DOffer({ variant, declineUrl, acceptUrl, locale = "pt" }
       </div>
 
       <main>
+        {/* ---------- VSL do upsell (só PT) ---------- */}
+        {up && !en && (
+          <section className="mx-auto max-w-4xl px-5 pt-8 lg:pt-12">
+            <p className="text-center text-lg font-extrabold tracking-tight sm:text-2xl">
+              Assista a este vídeo de 2 minutos antes de continuar
+            </p>
+            <div className="mt-5">
+              <VslPlayer src="/landing/vsl-upsell.mp4" poster="/landing/vsl-upsell-poster.jpg" label="Vídeo: oferta do Nivela 3D" cta="Clique para assistir com som" />
+            </div>
+          </section>
+        )}
+
         {/* ---------- Hero ---------- */}
         {up ? (
           <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-10 lg:grid-cols-[1fr_1.05fr] lg:pb-20 lg:pt-16">
