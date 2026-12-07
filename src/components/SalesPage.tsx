@@ -29,6 +29,7 @@ import Link from "next/link";
 import { Logo, LogoMark } from "@/components/Logo";
 import { PhoneCarousel } from "@/components/PhoneCarousel";
 import { MetaPixel } from "@/components/MetaPixel";
+import { VslPlayer } from "@/components/landing/VslPlayer";
 import { PricingPlans, type PricingPlan } from "@/components/PricingPlans";
 import { availableCycles, lifetimeEnabled, lifetimeFor } from "@/lib/plans";
 import type { Locale } from "@/i18n/config";
@@ -126,6 +127,13 @@ export function SalesPage({ upsell = false, declineUrl, locale = "pt" }: { upsel
       </header>
 
       <main>
+        {/* ---------- VSL principal (só PT, fora do upsell) ---------- */}
+        {locale === "pt" && !upsell && (
+          <section className="mx-auto max-w-4xl px-5 pt-8 lg:pt-12">
+            <VslPlayer src="/landing/vsl-principal.mp4?v=1" poster="/landing/vsl-principal-poster.jpg" label="Vídeo: conheça o Nivela 3D" />
+          </section>
+        )}
+
         {/* ---------- Hero ---------- */}
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
           <div>
