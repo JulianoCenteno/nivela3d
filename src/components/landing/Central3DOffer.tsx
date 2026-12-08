@@ -260,7 +260,7 @@ export function Central3DOffer({ variant, declineUrl, acceptUrl, locale = "pt" }
         {/* ---------- VSL do upsell (só PT) ---------- */}
         {up && !en && (
           <section className="mx-auto max-w-4xl px-5 pt-8 lg:pt-12">
-            <VslPlayer src="/landing/vsl-upsell.mp4?v=2" poster="/landing/vsl-upsell-poster.jpg" label="Vídeo: oferta do Nivela 3D" />
+            <VslPlayer src="/landing/vsl-upsell.mp4?v=2" poster="/landing/vsl-upsell-poster.jpg" label="Vídeo: oferta do Nivela 3D" rampa={{ ate: 1.25, seg: 40 }} />
           </section>
         )}
 
