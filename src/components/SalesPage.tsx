@@ -130,7 +130,15 @@ export function SalesPage({ upsell = false, declineUrl, locale = "pt" }: { upsel
         {/* ---------- VSL principal (só PT, fora do upsell) ---------- */}
         {locale === "pt" && !upsell && (
           <section className="mx-auto max-w-4xl px-5 pt-8 lg:pt-12">
-            <VslPlayer src="/landing/vsl-principal.mp4?v=1" poster="/landing/vsl-principal-poster.jpg" label="Vídeo: conheça o Nivela 3D" />
+            <p className="mb-6 text-center text-[1.7rem] font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-[2.6rem]">
+              {L.hero.h1a}<span className="text-sage">{L.hero.h1b}</span>{L.hero.h1c}
+            </p>
+            <VslPlayer
+              src="/landing/vsl-principal.mp4?v=1"
+              poster="/landing/vsl-principal-poster.jpg"
+              label="Vídeo: conheça o Nivela 3D"
+              rampa={{ ate: 1.25, seg: 40 }}
+            />
           </section>
         )}
 

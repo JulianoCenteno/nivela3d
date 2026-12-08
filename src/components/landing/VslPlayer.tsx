@@ -8,7 +8,18 @@ import { useEffect, useRef, useState } from "react";
  * ao clicar recomeça do início com som. Sem controles, sem download, sem avançar; barra de progresso
  * que anda rápido no começo e devagar no fim.
  */
-export function VslPlayer({ src, poster, label }: { src: string; poster: string; label: string }) {
+export function VslPlayer({
+  src,
+  poster,
+  label,
+  rampa,
+}: {
+  src: string;
+  poster: string;
+  label: string;
+  /** Acelera aos poucos: começa em 1x e chega a `ate` (ex.: 1.25) quando o vídeo atinge `seg` segundos. */
+  rampa?: { ate: number; seg: number };
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -19,6 +30,7 @@ export function VslPlayer({ src, poster, label }: { src: string; poster: string;
     const v = ref.current;
     if (!v) return;
     v.muted = true;
+    v.preservesPitch = true; // acelera sem deixar a voz fina
     v.play().catch(() => setPaused(true));
     let raf = 0;
     const tick = () => {
@@ -26,11 +38,16 @@ export function VslPlayer({ src, poster, label }: { src: string; poster: string;
         const p = Math.min(1, v.currentTime / v.duration);
         setProg(1 - Math.pow(1 - p, 2.2));
       }
+      if (rampa) {
+        const alvo = 1 + (rampa.ate - 1) * Math.min(1, v.currentTime / rampa.seg);
+        if (Math.abs(v.playbackRate - alvo) > 0.01) v.playbackRate = alvo;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rampa?.ate, rampa?.seg]);
 
   const onClick = () => {
     const v = ref.current;
